@@ -84,16 +84,23 @@ test.describe('SJK Animal Adoption Frontend Tests', () => {
     // Check that the popup is visible
     await expect(page.locator('#Popup')).toBeVisible();
 
+    // Checking pre-filled information
     await expect(page.locator('#name')).toHaveValue('Cliff');
     await expect(page.locator('#image')).toHaveValue('images/gold.png');
     await expect(page.locator('#description')).toHaveValue(
       'Cliff is an affectionate, curious senior boy who enjoys taking his time to investigate the world around him.\n\nHaving spent much of his earlier life in a shelter environment, some everyday experiences have taken time for Cliff to become familiar with. His foster experience has given us valuable insight into how he manages life in a home and has shown that he can settle into many of the routines that come with living alongside a family.'
     );
 
-    // checks that the popup closes and the displayed animal name changes.
+    // updating the animal
+    // .fill replaces the entire value
     await page.locator('#name').fill('Cliff Updated');
+
+    // dialog before the button,
+    // as playwright needs to be ready to accept the alert  
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#updateButton').click();
+
+    // checks whether displayed name appears after popup disappears
     await expect(page.locator('#Popup')).toBeHidden();
     await expect(page.locator('.animalName')).toHaveText('Cliff Updated');
 
