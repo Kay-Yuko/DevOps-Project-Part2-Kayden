@@ -37,6 +37,7 @@ describe('Unit Tests for Utils', () => {
         const req = {
             // information submitted by the user
             // all fields are required for the edit to be successful
+            // only api and frontend tests have to match an actual data's id
             params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" }, 
             body: {
                 "name": "test",
