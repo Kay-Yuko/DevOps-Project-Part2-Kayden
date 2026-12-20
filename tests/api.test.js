@@ -4,6 +4,7 @@ const { app, server } = require('../index');
 afterAll(() => server.close());
 describe('Animal Adoption API', () => {
     // stores the ID, since i'm not doing add, i have to define it
+    // note: changes actual data
     let resourceId;
     resourceId = "ef4bd853-9876-4ba7-986d-b5ef31a5e99e"
 
@@ -11,9 +12,9 @@ describe('Animal Adoption API', () => {
     it('PUT /edit-resource/:id should update resource', async () => {
         // Define the updated data for the resource
         const updated = {
-            "name": "test",
+            "name": "Cliff",
             "age": "child",
-            "description": "testing",
+            "description": "Cliff is an affectionate, curious senior boy who enjoys taking his time to investigate the world around him.\n\nHaving spent much of his earlier life in a shelter environment, some everyday experiences have taken time for Cliff to become familiar with. His foster experience has given us valuable insight into how he manages life in a home and has shown that he can settle into many of the routines that come with living alongside a family.",
             "image": "images/corgi.png",
             "gender": "male",
             "status": "available",
@@ -28,6 +29,6 @@ describe('Animal Adoption API', () => {
         expect(res.status).toBe(200);
         // Verify that the resource's name was updated successfully
         // received response
-        expect(res.body.resource.name).toBe('test');
+        expect(res.body.resource.name).toBe('Cliff');
     });
 });

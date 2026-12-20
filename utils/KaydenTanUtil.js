@@ -99,14 +99,14 @@ async function editResource(req, res) {
         resources[resourceIndex] = {
             // copies the existing animal's information into the new object.
             ...resources[resourceIndex],
-            name: name || resources[resourceIndex].name,
-            image: image || resources[resourceIndex].image,
-            gender: gender || resources[resourceIndex].gender,
-            age: age || resources[resourceIndex].age,
-            species: species || resources[resourceIndex].species,
-            breed: breed || resources[resourceIndex].breed,
-            status: status || resources[resourceIndex].status,
-            description: description || resources[resourceIndex].description
+            name,
+            image,
+            gender,
+            age,
+            species,
+            breed,
+            status,
+            description
         };
         await fs.writeFile(RESOURCES_FILE, JSON.stringify(resources, null, 2),
             'utf8');
