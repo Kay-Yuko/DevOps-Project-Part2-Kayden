@@ -8,6 +8,11 @@ const { createCoverageMap } = require('istanbul-lib-coverage');
 const coverageDir = path.join(process.cwd(), 'coverage/temp'); // Playwright v8 coverage
 const istanbulCoverageDir = path.join(process.cwd(), 'coverage/frontend'); // Final report output
 
+const allowedFiles = [
+  'js/kayden-tan.js',
+  'js/students.js'
+];
+
 async function convertCoverage() {
   // Exit if no coverage data exists
   try {
@@ -38,9 +43,22 @@ async function convertCoverage() {
         pathname = entry.url;
       }
 
-      if (!pathname.endsWith('.js') ||
-          (entry.url.startsWith('http') && !entry.url.includes('localhost')) ||
-          entry.url.includes('node_modules')) {
+      // if (!pathname.endsWith('.js') ||
+      //     (entry.url.startsWith('http') && !entry.url.includes('localhost')) ||
+      //     entry.url.includes('node_modules')) {
+      //   console.warn(`Skipping file: ${entry.url}`);
+      //   continue;
+      // }
+
+      // the report will only include the JavaScript files listed in allowedFiles.
+      const isAllowedFile = allowedFiles.some(file =>
+        pathname.endsWith(file)
+      );
+
+      if (!isAllowedFile ||
+        !pathname.endsWith('.js') ||
+        (entry.url.startsWith('http') && !entry.url.includes('localhost')) ||
+        entry.url.includes('node_modules')) {
         console.warn(`Skipping file: ${entry.url}`);
         continue;
       }

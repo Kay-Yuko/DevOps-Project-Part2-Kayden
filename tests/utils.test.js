@@ -38,7 +38,7 @@ describe('Unit Tests for Utils', () => {
             // information submitted by the user
             // all fields are required for the edit to be successful
             // only api and frontend tests have to match an actual data's id
-            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" }, 
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
             body: {
                 "name": "test",
                 "age": "child",
@@ -58,5 +58,295 @@ describe('Unit Tests for Utils', () => {
         // Verify success message and that the last resource matches our input
         expect(response.message).toEqual('Animal updated successfully!');
         expect(response.resource.name).toEqual('test');
+    });
+
+    // test for required fields
+    it('editResource should reject empty required fields', async () => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'All fields are required and must be valid.'
+        });
+        // validation happens before the file-reading section.
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+    // test for dropdowns (gender)
+    it('editResource should reject invalid gender', async () => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "test",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Invalid gender.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+    // test for dropdowns (age)
+    it('editResource should reject invalid age group', async () => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "test",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Invalid age category.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+    // test for dropdowns (species)
+    it('editResource should reject invalid species', async () => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "test",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Invalid species.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+    // test for dropdowns (status)
+    it('editResource should reject invalid status', async () => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "test",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Invalid adoption status.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+    // test for dropdowns (breed)
+    it('editResource should reject invalid breed', async () => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Polish",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Invalid breed for the selected species.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+    // test when the animal data file does not exist
+    it('editResource should handle missing file', async () => {
+
+        // fs.readFile — the function that normally reads students.json.
+        // .mockRejectedValue() — tells Jest to pretend that the function fails and returns a rejected Promise.
+        // { code: 'ENOENT' } — the fake error object. ENOENT means the file or directory doesn't exist.
+        fs.readFile.mockRejectedValue({ code: 'ENOENT' });
+
+        // leave it here to trigger the function
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        // simulates response
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(404);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'No Animal found to edit.'
+        });
+    });
+
+    // test when animal data exists, but something interrupts
+    it('editResource should handle missing file', async () => {
+
+        // creates a fake JavaScript error object
+        // i define the error instead of the system
+        fs.readFile.mockRejectedValue(new Error('Read failed'));
+
+        // leave it here to trigger the function
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        // simulates response
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Read failed'
+        });
+    });
+
+    // test when id is not found
+    it('editResource should handle missing id', async () => {
+
+        // gives it fake data that includes id
+        fs.readFile.mockResolvedValue(JSON.stringify([
+            {
+                id: "fake"
+            }
+        ]));
+        const req = {
+            params: { id: "test" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(404);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Animal not found.'
+        });
     });
 });
