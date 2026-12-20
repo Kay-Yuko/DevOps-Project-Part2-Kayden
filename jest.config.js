@@ -10,7 +10,7 @@ module.exports = {
     // Here, all JS files in 'utils' folder and 'index.js' are included
     collectCoverageFrom: [
         'utils/KaydenTanUtil.js',
-        'utils/studentsAuth.js',
+        'utils/StudentsAuth.js',
     ],
     // Directory where coverage reports will be saved
     coverageDirectory: 'coverage/backend',

@@ -104,6 +104,135 @@ test.describe('SJK Animal Adoption Frontend Tests', () => {
     // checks whether displayed name appears after popup disappears
     await expect(page.locator('#Popup')).toBeHidden();
     await expect(page.locator('.animalName')).toHaveText('Cliff Updated');
+  });
 
+  // for edit resource function, popup should close if user
+  // had to change checkAdminRole -> checkEditAdminRole
+  // because mine and samuels functions were overlapping as it was a global function
+  test('Reject non-admin access when editing', async ({ page }) => {
+    await page.goto(BASE_URL);
+
+    const testAnimal = page.locator('.animal', {
+      hasText: 'Cliff',
+    });
+
+    await expect(testAnimal).toBeVisible();
+    await testAnimal.click();
+
+    // Set role to normal user
+    await page.evaluate(() => {
+      sessionStorage.setItem('role', JSON.stringify({ id: 1 }));
+    });
+
+    // Open edit function directly
+    page.once('dialog', dialog => dialog.accept());
+    await page.evaluate(() => editResource());
+
+    // Check popup remains closed
+    await expect(page.locator('#Popup')).toBeHidden();
+  });
+
+  // for update resource function, should reject if user tries to send put data to database
+  test('Reject non-admin access when updating', async ({ page }) => {
+    // Open home page
+    await page.goto(BASE_URL);
+
+    // Find and click Cliff
+    const testAnimal = page.locator('.animal', {
+      hasText: 'Cliff',
+    });
+
+    await expect(testAnimal).toBeVisible();
+    await testAnimal.click();
+
+    // Set role to normal user
+    await page.evaluate(() => {
+      sessionStorage.setItem('role', JSON.stringify({ id: 1 }));
+    });
+
+    // Expect access denied alert
+    page.once('dialog', dialog => dialog.accept());
+
+    // Attempt to update
+    await page.evaluate(() => window.updateResource('test'));
+  });
+
+  test('Reject update when required data is missing', async ({ page }) => {
+    await page.goto(BASE_URL);
+
+    // Switch to admin
+    await page.locator('#roleSwitch').click();
+
+    // Open Cliff's details
+    const testAnimal = page.locator('.animal', {
+      hasText: 'Cliff',
+    });
+
+    await expect(testAnimal).toBeVisible();
+    await testAnimal.click();
+
+    // Open edit popup
+    await page.locator('#editButton').click();
+    await expect(page.locator('#Popup')).toBeVisible();
+
+    // Empty the name field
+    await page.locator('#name').fill('');
+
+    // Expect validation alert
+    page.once('dialog', dialog => dialog.accept());
+
+    // Attempt to update
+    await page.locator('#updateButton').click();
+
+    // Popup should remain open because update was rejected
+    await expect(page.locator('#Popup')).toBeVisible();
+  });
+
+  test('Handle failed animal update request', async ({ page }) => {
+    await page.goto(BASE_URL);
+
+    // Switch to admin
+    await page.locator('#roleSwitch').click();
+
+    // Open Cliff's details
+    const testAnimal = page.locator('.animal', {
+      hasText: 'Cliff',
+    });
+
+    await expect(testAnimal).toBeVisible();
+    await testAnimal.click();
+
+    // Open edit popup
+    await page.locator('#editButton').click();
+
+    // Simulate an unsuccessful PUT response
+    await page.route('**/edit-resource/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          message: 'Update failed'
+        })
+      });
+    });
+
+    // Wait for the PUT response from the edit-resource endpoint
+    // This ensures the test does not continue before the response arrives.
+    const responsePromise = page.waitForResponse(response =>
+      response.request().method() === 'PUT' &&
+      response.url().includes('/edit-resource/')
+    );
+
+    const dialogPromise = page.waitForEvent('dialog');
+    await page.locator('#updateButton').click();
+
+    // Retrieve the alert displayed by the frontend
+    const response = await responsePromise;
+    expect(response.status()).toBe(200);
+    const dialog = await dialogPromise;
+    expect(dialog.message()).toBe('Unable to edit animal!');
+    await dialog.accept();
+
+    await expect(page.locator('#Popup')).toBeVisible();
   });
 });
