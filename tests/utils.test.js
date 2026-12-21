@@ -91,6 +91,92 @@ describe('Unit Tests for Utils', () => {
         expect(fs.readFile).not.toHaveBeenCalled();
     });
 
+
+    // Test required fields with incorrect data types and whitespace-only values
+    it.each([
+        ['name', 123],
+        ['name', '   '],
+        ['image', 123],
+        ['image', '   '],
+        ['gender', 123],
+        ['gender', '   '],
+        ['species', 123],
+        ['species', '   '],
+        ['breed', 123],
+        ['breed', '   '],
+        ['status', 123],
+        ['status', '   '],
+        ['description', 123],
+        ['description', '   '],
+    ])
+    // runs same test multiple times with different inputs
+    ('editResource should reject invalid values', async (field, value) => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: "child",
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+                [field]: value
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'All fields are required and must be valid.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+
+    // Test missing and whitespace-only age values
+    it.each([
+        ['undefined', undefined],
+        ['null', null],
+        ['whitespace-only', '   '],
+    ])('editResource should reject blank age', async (description, age) => {
+        const req = {
+            params: { id: "ef4bd853-9876-4ba7-986d-b5ef31a5e99e" },
+            body: {
+                name: "Cliff",
+                age: age,
+                description: "testing",
+                image: "images/corgi.png",
+                gender: "male",
+                status: "available",
+                species: "dog",
+                breed: "Golden retriever",
+            },
+        };
+
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn()
+        };
+
+        await editResource(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'All fields are required and must be valid.'
+        });
+        expect(fs.readFile).not.toHaveBeenCalled();
+    });
+
+
+
     // test for dropdowns (gender)
     it('editResource should reject invalid gender', async () => {
         const req = {
