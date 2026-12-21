@@ -1,4 +1,4 @@
-function checkAdminRole() {
+function checkEditAdminRole() {
     var role = JSON.parse(sessionStorage.getItem("role"));
 
     if (!role || role.id !== 2) {
@@ -12,7 +12,7 @@ function checkAdminRole() {
 // Function to open the edit popup and pre-fill it with the selected animal's data
 function editResource() {
 
-    if (!checkAdminRole()) {
+    if (!checkEditAdminRole()) {
         return;
     }
 
@@ -42,7 +42,7 @@ function editResource() {
 // Function to send updated animal data to the backend API
 function updateResource(id) {
 
-    if (!checkAdminRole()) {
+    if (!checkEditAdminRole()) {
         return;
     }
 
