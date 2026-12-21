@@ -28,6 +28,7 @@
     "fs": "^0.0.1-security"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/jest-runner": "^10.2.0",
