@@ -8,7 +8,8 @@
     "test:coverage": "jest --verbose --coverage",
     "test-frontend": "npx playwright test",
     "test-frontend:coverage": "node generate-coverage.js",
-    "test-frontend:monocart": "npx playwright test --config=playwright.monocart.config.js"
+    "test-frontend:monocart": "npx playwright test --config=playwright.monocart.config.js",
+    "test:accessibility": "npx playwright test e2e/accessibility.spec.js --project=chromium"
   },
   "repository": {
     "type": "git",
