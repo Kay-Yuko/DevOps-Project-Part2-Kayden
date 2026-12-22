@@ -365,7 +365,7 @@ describe('Unit Tests for Utils', () => {
     });
 
     // test when animal data exists, but something interrupts
-    it('editResource should handle missing file', async () => {
+    it('editResource should handle file reading errors', async () => {
 
         // creates a fake JavaScript error object
         // i define the error instead of the system
